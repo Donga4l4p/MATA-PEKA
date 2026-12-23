@@ -1,0 +1,226 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MATA PEKA</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#123c46">
+<style>
+:root{--laut:#123c46;--kabut:#eef3f2;--putih:#fff;--tinta:#17262a;--garis:#c5d3d1;--kunyit:#e0a100;--bahaya:#b3261e}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 "Segoe UI",system-ui,sans-serif;background:var(--kabut);color:var(--tinta)}
+header{background:var(--laut);color:#fff;padding:14px 16px;border-bottom:5px solid var(--kunyit);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+h1{margin:0;font-size:24px}h2{font-size:18px;margin:0 0 8px}
+main{max-width:1000px;margin:auto;padding:14px}section{background:var(--putih);border:1px solid var(--garis);border-radius:6px;padding:14px;margin-bottom:14px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}label{font-size:13px;display:block}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--garis);border-radius:4px;font:inherit;background:#fff;color:inherit}
+button{font:inherit;padding:9px 14px;border:1px solid var(--laut);border-radius:4px;background:var(--laut);color:#fff;cursor:pointer;margin:8px 6px 0 0}
+button.s{background:#fff;color:var(--laut)}button.h{background:var(--bahaya);border-color:var(--bahaya)}
+.r{padding:10px 0;border-top:1px solid var(--garis);overflow-wrap:anywhere}.telat{border-left:5px solid var(--bahaya);padding-left:8px}.dekat{border-left:5px solid var(--kunyit);padding-left:8px}
+#pesan{position:sticky;top:0;background:var(--kunyit);padding:8px 16px;font-weight:600}[hidden]{display:none!important}
+#rekap{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{border:1px solid var(--garis);padding:5px;text-align:left}#kop{display:none;text-align:center}img{max-width:100%}@media print{header,form,button,input,.g,#pesan,#app>section:not(.cetak){display:none!important}#kop{display:block}}
+</style></head><body>
+<header><h1>MATA PEKA</h1><div id="siapa" hidden><span id="nama"></span> <button id="keluar" class="s">Keluar</button></div></header>
+<div id="pesan" role="status" hidden></div>
+<main>
+<div id="masuk" style="max-width:420px;margin:20px auto">
+<section><h2>Masuk</h2><form id="fMasuk"><label>Nama pengguna<input name="u" autocomplete="username" required></label><label>Kata sandi<input name="pw" type="password" required></label><button>Masuk</button></form>
+<form id="fOtp" hidden><label>Kode dari email<input name="kode" inputmode="numeric" required></label><button>Verifikasi</button></form></section>
+<section><details><summary>Aktivasi super admin (pertama kali / pemulihan)</summary><form id="fAktif">
+<label>Kode aktivasi<input name="kode" required></label><label>Nama pengguna<input name="u" required></label><label>Nama lengkap<input name="nama"></label><label>Email<input name="email" type="email" required></label>
+<label>Kata sandi (min. 12)<input name="pw" type="password" minlength="12" required></label><label>Kunci pemulihan (hanya saat memulihkan)<input name="pulih"></label><button>Aktifkan</button></form><p id="kunciBaru" style="overflow-wrap:anywhere"></p></details></section></div>
+<div id="app" hidden>
+<div id="kop"></div>
+<section><h2 id="judul">Input data</h2><form id="fData"><div class="g">
+<label>Jenis<select name="jenis"><option>Wajib Lapor</option><option>Litmas</option><option>Home Visit</option><option>Piket ABH</option><option value="Klien">Data induk klien</option></select></label>
+<label>Kategori Litmas<select name="kategori"></select></label>
+<label>Instansi peminta / penerima layanan<select name="instansi"></select></label><label id="lain" hidden>Nama instansi lainnya<input name="instansiLain" maxlength="100"></label>
+<label>Nomor surat<input name="nosurat"></label>
+<label>Nama klien<input name="nama" list="klien" autocomplete="off" required></label><datalist id="klien"></datalist>
+<label>No. register<input name="noreg"></label><label>Alamat<input name="alamat"></label>
+<label>Wilayah<select name="wilayah"></select></label>
+<label>Nama PK<input name="pk"></label><label>Tanggal surat / kegiatan<input name="tanggal" type="date" required></label>
+<label>Status<select name="status"><option>Proses</option><option>Selesai</option></select></label>
+<label>Foto bukti<input name="berkas" type="file" accept="image/*" capture="environment"></label></div>
+<label>Keterangan<textarea name="ket" rows="3"></textarea></label><button>Simpan data</button><button type="reset" class="s">Kosongkan</button></form></section>
+<section class="cetak"><h2>Rekap bulanan</h2><input id="bulan" type="month"><button class="s" onclick="print()">Cetak / PDF</button><div id="rekap"></div></section>
+<section class="cetak"><h2>Data</h2><p id="ringkas"></p><input id="filter" placeholder="Cari nama, PK, jenis"><button id="csv" class="s">Unduh Excel (CSV)</button><div id="daftar"></div></section>
+<section id="super" hidden><h2>Kelola akun</h2><form id="fAkun"><div class="g">
+<label>Nama pengguna<input name="u" required></label><label>Nama lengkap<input name="nama"></label><label>Email<input name="email" type="email" required></label>
+<label>Sandi (kosong = tetap)<input name="pw" type="password" minlength="12"></label>
+<label>Peran<select name="peran"><option value="user">User</option><option value="admin">Admin</option><option value="super">Super admin</option></select></label>
+<label>Status<select name="aktif"><option value="1">Disetujui / aktif</option><option value="">Nonaktif</option></select></label></div><button>Simpan akun</button></form>
+<h2>Pilihan instansi, wilayah, kategori</h2><form id="fRef"><input type="hidden" name="id"><div class="g">
+<label>Daftar<select name="kat"><option value="instansi">Instansi</option><option value="wilayah">Wilayah</option><option value="kategori">Kategori Litmas</option></select></label>
+<label>Nama<input name="nama" required maxlength="100"></label><label>Batas hari kerja (kategori saja)<input name="hari" type="number" min="1" max="60"></label>
+<label>Status<select name="aktif"><option value="1">Aktif</option><option value="">Nonaktif</option></select></label></div><button>Simpan pilihan</button><button type="reset" class="s">Batal</button></form><div id="ref"></div>
+<h2>Hari libur</h2><form id="fLibur"><div class="g"><label>Tanggal<input name="t" type="date" required></label><label>Keterangan<input name="ket"></label></div><button>Tambah libur</button></form><div id="libur"></div></section>
+<section id="sandi"><h2>Ganti kata sandi</h2><form id="fSandi"><div class="g"><label>Lama<input name="lama" type="password" required></label><label>Baru (min. 12)<input name="baru" type="password" minlength="12" required></label></div><button>Ganti sandi</button></form></section>
+</div></main>
+<script>
+// GANTI dua baris ini
+const API = 'TEMPEL_URL_EXEC_DI_SINI';
+const KOP = ['KEMENTERIAN IMIGRASI DAN PEMASYARAKATAN REPUBLIK INDONESIA','DIREKTORAT JENDERAL PEMASYARAKATAN','KANTOR WILAYAH BENGKULU','POS BAPAS ARGAMAKMUR'];
+
+const $ = s => document.querySelector(s), te = new TextEncoder();
+let ref = [], refLama = '', saya = null, dek = null, dekRaw = null, data = [], liburList = [], edit = null, tiket, kek, timer, diam;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+function pesan(t) { const p = $('#pesan'); p.textContent = t; p.hidden = false; clearTimeout(p.t); p.t = setTimeout(() => p.hidden = true, 7000); }
+const b64 = b => { b = new Uint8Array(b); let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(s); };
+const un64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const aes = raw => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt','decrypt']);
+async function kunci(key, bytes, aad) { const iv = crypto.getRandomValues(new Uint8Array(12));
+  const c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: te.encode(aad) }, key, bytes));
+  const o = new Uint8Array(12 + c.length); o.set(iv); o.set(c, 12); return b64(o); }
+async function buka(key, s, aad) { const b = un64(s); return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12), additionalData: te.encode(aad) }, key, b.slice(12))); }
+// Kata sandi tidak pernah dikirim: separuh turunan untuk login, separuh untuk membuka kunci data.
+async function turunkan(u, pw) {
+  const m = await crypto.subtle.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  const b = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', iterations: 600000, salt: te.encode('matapeka:' + u.toLowerCase()) }, m, 512));
+  return { auth: b64(b.slice(0, 32)), kek: await aes(b.slice(32)) };
+}
+class Putus extends Error {}
+async function api(aksi, isi = {}) {
+  let j;
+  try { j = await (await fetch(API, { method: 'POST', body: JSON.stringify({ ...isi, aksi, token: saya?.token }) })).json(); }
+  catch { throw new Putus('Tidak terhubung ke server.'); }
+  if (!j.ok) { if (j.pesan.startsWith('Sesi')) keluar(); throw new Error(j.pesan); }
+  return j.data;
+}
+function db(mode, fn) { return new Promise((ok, no) => { const o = indexedDB.open('matapeka', 1);
+  o.onupgradeneeded = () => o.result.createObjectStore('antrean', { keyPath: 'id' }); o.onerror = () => no(o.error);
+  o.onsuccess = () => { const t = o.result.transaction('antrean', mode), r = fn(t.objectStore('antrean')); t.oncomplete = () => { ok(r.result); o.result.close(); }; t.onerror = () => no(t.error); }; }); }
+async function kirimAntrean() {
+  if (!saya?.token) return;
+  for (const q of await db('readonly', s => s.getAll())) if (q.oleh === saya.u) { await api('simpan', q); await db('readwrite', s => s.delete(q.id)); pesan('Antrean offline terkirim.'); }
+}
+async function mulai(info) {
+  saya = info; dekRaw = await buka(kek, info.kunci, 'kunci'); dek = await aes(dekRaw); kek = null;
+  if (info.token) localStorage.setItem('mp_' + info.u, JSON.stringify({ u: info.u, nama: info.nama, peran: info.peran, kunci: info.kunci }));
+  $('#masuk').hidden = true; $('#app').hidden = $('#siapa').hidden = false; $('#fOtp').hidden = true;
+  $('#nama').textContent = info.nama + ' (' + info.peran + (info.token ? ')' : ', offline)');
+  $('#super').hidden = info.peran !== 'super' || !info.token; $('#sandi').hidden = !info.token;
+  ref = JSON.parse(localStorage.getItem('mp_ref') || '[]'); isiPilihan();
+  muat(); timer = setInterval(muat, 20000); aktif();
+}
+function keluar() { location.reload(); }
+function aktif() { clearTimeout(diam); if (saya) diam = setTimeout(keluar, 10 * 60000); }
+['click','keydown','touchstart'].forEach(e => addEventListener(e, aktif));
+async function muat() {
+  if (!saya?.token) return;
+  try {
+    await kirimAntrean(); const r = await api('daftar');
+    data = await Promise.all(r.data.map(async d => { try { return { ...d, ...JSON.parse(new TextDecoder().decode(await buka(dek, d.isi, d.id))) }; } catch { return { ...d, nama: '[tidak dapat dibuka]' }; } }));
+    liburList = r.libur; ref = r.ref; localStorage.setItem('mp_ref', JSON.stringify(ref.filter(x => x.aktif))); isiPilihan(); gambar();
+  } catch (e) { pesan(e.message); }
+}
+const hariIni = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' });
+const telat = d => !!d.batas && (d.selesai || hariIni()) > d.batas;
+const terpilih = () => data.filter(d => [d.nama, d.pk, d.jenis, d.kategori, d.wilayah, d.noreg, d.instansi, d.nosurat].join(' ').toLowerCase().includes($('#filter').value.toLowerCase()));
+function opsi(n, v) { const s = $('#fData').elements[n]; if (v && ![...s.options].some(o => o.value === v)) s.add(new Option(v, v)); s.value = v || ''; }
+function isiPilihan() {
+  $('#ref').innerHTML = ref.map(x => `<div class="r">${esc(x.kat)}: ${esc(x.nama)} ${x.hari ? '(' + +x.hari + ' hari kerja)' : ''} ${x.aktif ? '' : '<b>belum aktif</b>'} <button class="s" data-r="${esc(x.id)}">Ubah</button></div>`).join('');
+  const baru = JSON.stringify(ref); if (baru === refLama) return; refLama = baru;
+  ['instansi','kategori','wilayah'].forEach(n => { const s = $('#fData').elements[n], v = s.value;
+    s.innerHTML = (n === 'wilayah' ? '' : '<option value="">-</option>') + ref.filter(x => x.kat === n && x.aktif).map(x => `<option>${esc(x.nama)}</option>`).join('') + (n === 'instansi' ? '<option value="+">Lainnya (ketik manual)</option>' : '');
+    if (v) opsi(n, v); });
+}
+function gambar() {
+  $('#klien').innerHTML = data.filter(d => d.jenis === 'Klien').map(d => `<option value="${esc(d.nama)}">${esc(d.noreg)}</option>`).join('');
+  const kerja = data.filter(d => d.jenis !== 'Klien');
+  $('#ringkas').textContent = `${kerja.length} data kegiatan, ${kerja.filter(d => telat(d) && !d.selesai).length} Litmas terlambat dan belum selesai.`;
+  $('#daftar').innerHTML = terpilih().slice(0, 200).map(d => `<div class="r ${telat(d) ? 'telat' : ''}"><b>${esc(d.nama)}</b>, ${esc(d.jenis)} ${esc(d.kategori)} ${d.jenis === 'Klien' ? esc(d.noreg) + ' ' + esc(d.alamat) : '(' + esc(d.status) + ')'}<br>
+    ${esc(d.wilayah)}, PK ${esc(d.pk)}, ${esc(d.tanggal)}${d.batas ? ', batas ' + esc(d.batas) : ''}<br><small>${esc(d.instansi)} ${esc(d.nosurat)}<br>${esc(d.oleh)}. ${esc(d.ket)}</small><br>
+    ${d.lat ? `<a target="_blank" rel="noopener noreferrer" href="https://maps.google.com/?q=${+d.lat},${+d.lng}">Lokasi</a> ` : ''}${d.foto ? `<button class="s" data-f="${esc(d.id)}">Foto</button>` : ''}
+    ${saya.peran !== 'user' ? `<button class="s" data-e="${esc(d.id)}">Ubah</button>` : ''}${saya.peran === 'super' ? `<button class="h" data-h="${esc(d.id)}">Hapus</button>` : ''}</div>`).join('') || '<p>Belum ada data.</p>';
+  $('#libur').innerHTML = liburList.sort((a, b) => a.t.localeCompare(b.t)).map(l => `<div class="r">${esc(l.t)} ${esc(l.ket)} <button class="s" data-t="${esc(l.t)}">${l.aktif ? 'Batalkan' : 'Setujui'}</button></div>`).join('');
+  rekap();
+}
+function rekap() {
+  const b = $('#bulan').value, isi = data.filter(d => d.jenis !== 'Klien' && d.tanggal.startsWith(b));
+  const tabel = (kol, judul) => { const g = {}; isi.forEach(d => { const x = g[d[kol] || '-'] ||= [0, 0, 0, 0]; x[0]++; if (d.jenis === 'Litmas') { x[1]++; if (d.selesai) x[2]++; if (telat(d)) x[3]++; } });
+    return `<table><tr><th>${judul}</th><th>Kegiatan</th><th>Litmas</th><th>Selesai</th><th>Terlambat</th></tr>${Object.entries(g).map(([n, x]) => `<tr><td>${esc(n)}</td><td>${x.join('</td><td>')}</td></tr>`).join('')}</table><br>`; };
+  $('#kop').innerHTML = KOP.map(esc).join('<br>') + '<h2>Laporan MATA PEKA ' + esc(b) + '</h2><p>Rahasia: hanya untuk kepentingan dinas.</p>';
+  $('#rekap').innerHTML = tabel('pk', 'PK') + tabel('wilayah', 'Wilayah') + tabel('instansi', 'Instansi');
+}
+const lokasi = () => new Promise((ok, no) => navigator.geolocation.getCurrentPosition(p => ok({ lat: p.coords.latitude, lng: p.coords.longitude }),
+  () => no(new Error('Lokasi tidak didapat. Aktifkan GPS dan izinkan akses lokasi.')), { enableHighAccuracy: true, timeout: 30000 }));
+async function foto(file) {
+  const img = await createImageBitmap(file), r = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+  c.width = img.width * r; c.height = img.height * r; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return un64(c.toDataURL('image/jpeg', .8).split(',')[1]);
+}
+function form(id, fn) { $(id).onsubmit = async e => { e.preventDefault(); const f = e.target, b = e.submitter; if (b) b.disabled = true;
+  try { await fn(f, Object.fromEntries(new FormData(f))); } catch (x) { pesan(x.message); } if (b) b.disabled = false; }; }
+form('#fMasuk', async (f, v) => {
+  const k = await turunkan(v.u, v.pw); kek = k.kek;
+  try { const r = await api('login', { u: v.u, auth: k.auth }); f.reset();
+    if (r.otp) { tiket = r.otp; $('#fOtp').hidden = false; pesan('Kode dikirim ke email.'); } else await mulai(r);
+  } catch (e) {
+    const lama = JSON.parse(localStorage.getItem('mp_' + v.u.toLowerCase()) || 'null');
+    if (!(e instanceof Putus) || !lama) throw e;
+    try { await mulai(lama); } catch { saya = null; throw new Error('Kata sandi salah.'); }
+    f.reset(); pesan('Mode offline: data disimpan terenkripsi dan dikirim setelah masuk online.');
+  }
+});
+form('#fOtp', async (f, v) => { await mulai(await api('otp', { tiket, kode: v.kode })); f.reset(); });
+form('#fAktif', async (f, v) => {
+  const k = await turunkan(v.u, v.pw), raw = v.pulih ? un64(v.pulih.trim()) : crypto.getRandomValues(new Uint8Array(32));
+  await api('aktivasi', { kode: v.kode.trim(), u: v.u, nama: v.nama, email: v.email, auth: k.auth, kunci: await kunci(k.kek, raw, 'kunci') });
+  f.reset(); $('#kunciBaru').textContent = 'Berhasil. Catat di kertas, simpan di brankas, jangan difoto. Kunci pemulihan: ' + b64(raw);
+});
+form('#fData', async (f, v) => {
+  const id = edit?.id || crypto.randomUUID(), file = f.elements.berkas.files[0], klien = v.jenis === 'Klien';
+  let gps = edit ? { lat: edit.lat, lng: edit.lng } : {};
+  if (!edit && !klien) { pesan('Mengambil lokasi...'); gps = await lokasi(); }
+  const { jenis, kategori, tanggal, status } = v;
+  const instansi = v.instansi === '+' ? v.instansiLain.trim() : v.instansi;
+  if (v.instansi === '+' && !instansi) throw new Error('Ketik nama instansinya.');
+  const rahasia = { instansi, nosurat: v.nosurat, nama: v.nama, noreg: v.noreg, alamat: v.alamat, wilayah: v.wilayah, pk: v.pk, ket: v.ket, ...gps };
+  const q = { id, oleh: saya.u, ubah: !!edit, waktu: new Date().toISOString(), jenis, kategori, tanggal, status, isi: await kunci(dek, te.encode(JSON.stringify(rahasia)), id) };
+  if (file) q.foto = await kunci(dek, await foto(file), id);
+  try { if (!saya.token) throw new Putus(); await api('simpan', q); pesan('Tersimpan, terenkripsi, di Google Drive.'); }
+  catch (e) { if (!(e instanceof Putus) || edit) throw e; await db('readwrite', s => s.put(q)); pesan('Offline: tersimpan terenkripsi di perangkat ini.'); }
+  if (v.instansi === '+' && saya.token) await api('usul', { nama: instansi }).catch(() => {});
+  f.reset(); muat();
+});
+$('#fData').elements.instansi.onchange = e => $('#lain').hidden = e.target.value !== '+';
+form('#fRef', async (f, v) => { await api('ref', { ...v, aktif: !!v.aktif }); f.reset(); f.elements.id.value = ''; muat(); });
+$('#fRef').onreset = e => e.target.elements.id.value = '';
+$('#ref').onclick = e => { const x = ref.find(r => r.id === e.target.dataset.r), f = $('#fRef'); if (!x) return;
+  ['id','kat','nama'].forEach(k => f.elements[k].value = x[k]); f.elements.hari.value = x.hari || ''; f.elements.aktif.value = x.aktif ? '1' : ''; f.scrollIntoView(); };
+$('#fData').onreset = () => { edit = null; $('#judul').textContent = 'Input data'; $('#lain').hidden = true; setTimeout(isiTanggal); };
+$('#fData').elements.nama.onchange = e => { const k = data.find(d => d.jenis === 'Klien' && d.nama === e.target.value);
+  if (k) ['noreg','alamat','wilayah','pk'].forEach(n => $('#fData').elements[n].value = k[n] || ''); };
+form('#fAkun', async (f, v) => {
+  const q = { u: v.u, nama: v.nama, email: v.email, peran: v.peran, aktif: !!v.aktif };
+  if (v.pw) { const k = await turunkan(v.u, v.pw); q.auth = k.auth; q.kunci = await kunci(k.kek, dekRaw, 'kunci'); }
+  await api('akun', q); f.reset(); pesan('Akun tersimpan.');
+});
+form('#fSandi', async (f, v) => {
+  const a = await turunkan(saya.u, v.lama), b = await turunkan(saya.u, v.baru);
+  await api('sandi', { lama: a.auth, auth: b.auth, kunci: await kunci(b.kek, dekRaw, 'kunci') });
+  localStorage.removeItem('mp_' + saya.u); alert('Sandi diganti. Silakan masuk lagi.'); keluar();
+});
+form('#fLibur', async (f, v) => { await api('libur', { ...v, aktif: true }); f.reset(); muat(); });
+$('#libur').onclick = async e => { const l = liburList.find(x => x.t === e.target.dataset.t); if (l) try { await api('libur', { t: l.t, ket: l.ket, aktif: !l.aktif }); muat(); } catch (x) { pesan(x.message); } };
+$('#daftar').onclick = async ev => {
+  const { e: u, h, f: ft } = ev.target.dataset;
+  try {
+    if (ft) { const jpg = await buka(dek, await api('foto', { id: ft }), ft); const i = new Image(); i.src = URL.createObjectURL(new Blob([jpg], { type: 'image/jpeg' })); ev.target.replaceWith(i); }
+    if (u) { const d = data.find(x => x.id === u), f = $('#fData'); f.reset();
+      ['jenis','nama','noreg','alamat','pk','tanggal','status','ket','nosurat'].forEach(k => f.elements[k].value = d[k] || '');
+      ['instansi','kategori','wilayah'].forEach(n => opsi(n, d[n]));
+      edit = d; $('#judul').textContent = 'Ubah data'; f.scrollIntoView(); }
+    if (h && confirm('Hapus data ini?')) { await api('hapus', { id: h }); muat(); }
+  } catch (x) { pesan(x.message); }
+};
+$('#csv').onclick = () => {
+  if (!confirm('Berkas unduhan TIDAK terenkripsi. Jangan kirim ke aplikasi chat atau AI. Lanjutkan?')) return;
+  const k = ['waktu','oleh','jenis','kategori','instansi','nosurat','nama','noreg','wilayah','pk','tanggal','batas','selesai','status','ket','lat','lng'];
+  const sel = x => { let s = String(x ?? ''); if (/^[=+@\t\r]|^-(?!\d)/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + [k, ...terpilih().map(d => k.map(n => d[n]))].map(r => r.map(sel).join(',')).join('\r\n')], { type: 'text/csv' }));
+  a.download = 'MATA_PEKA_' + hariIni() + '.csv'; a.click();
+};
+const isiTanggal = () => $('#fData').elements.tanggal.value ||= hariIni();
+isiTanggal(); $('#bulan').value = hariIni().slice(0, 7); $('#bulan').onchange = rekap; $('#filter').oninput = gambar;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script></body></html>
